@@ -154,69 +154,7 @@
   }
 
   /* ===== КРУЖОК-ВИДЕО ЧУТЬ ПРАВЕЕ КНОПКИ ===== */
- #circleWrap {
-  position: fixed;
-  left: 96px;
-  top: 50%;
-  transform: translateY(-50%) scale(0.6);
-  width: min(420px, 72vw);
-  height: min(420px, 72vw);
-  z-index: 20;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(.2,1.4,.4,1);
-}
-#circleWrap.show {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(-50%) scale(1);
-}
 
-  #circleVideo {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-    background: #111;
-    border: 3px solid rgba(255,255,255,0.35);
-    box-shadow: 0 0 25px rgba(255, 30, 86, 0.5);
-    cursor: pointer;
-    display: block;
-  }
-
-  #circleRing {
-    position: absolute;
-    inset: -6px;
-    border-radius: 50%;
-    border: 3px solid transparent;
-    border-top-color: #fff;
-    border-right-color: #ffb3c6;
-    opacity: 0;
-    transition: opacity 0.2s;
-    pointer-events: none;
-  }
-  #circleWrap.playing #circleRing {
-    opacity: 1;
-    animation: spin 1s linear infinite;
-  }
-
-  /* Иконка play поверх кружка, пока видео на паузе */
-  #circlePlayIcon {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-    transition: opacity 0.25s;
-  }
-  #circlePlayIcon svg {
-    width: 38px;
-    height: 38px;
-    fill: #fff;
-    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.8));
-  }
-  #circleWrap.playing #circlePlayIcon { opacity: 0; }
 
   /* ===== ПРАВАЯ ПАНЕЛЬ ===== */
   #wishPanel {
@@ -294,18 +232,8 @@
     </svg>
   </div>
 
-  <!-- Кружок-видео чуть правее кнопки -->
-  <div id="circleWrap">
-    <div id="circleRing"></div>
-    <video id="circleVideo" playsinline muted loop preload="metadata">
-      <!-- СЮДА СВОЙ ФАЙЛ ВИДЕО -->
-      <source src="doc_2026-12-31_16-57-21.mp4" type="video/mp4">
-    </video>
-    <div id="circlePlayIcon">
-      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-    </div>
-  </div>
 
+ 
   <!-- Панель с пожеланием справа -->
   <div id="wishPanel">
     <h2>С Новым Годом, солнышко ❤️</h2>
@@ -322,8 +250,7 @@
   const hint = document.getElementById('hint');
   const playBtn = document.getElementById('playBtn');
   const playIcon = document.getElementById('playIcon');
-  const circleWrap = document.getElementById('circleWrap');
-  const circleVideo = document.getElementById('circleVideo');
+
   const wishPanel = document.getElementById('wishPanel');
 
   setTimeout(() => {
@@ -405,38 +332,19 @@
 
     if (active) {
       playIcon.innerHTML = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
-      // запускаем видео с начала
-      circleVideo.currentTime = 0;
-      circleVideo.play().catch(()=>{});
-      circleWrap.classList.add('playing');
-    } else {
-      playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
-      circleVideo.pause();
-      circleWrap.classList.remove('playing');
-    }
+
   });
 
-  // Тап по самому кружку — пауза/плей видео
-  circleWrap.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (circleVideo.paused) {
-      circleVideo.play().catch(()=>{});
-      circleWrap.classList.add('playing');
-    } else {
-      circleVideo.pause();
-      circleWrap.classList.remove('playing');
-    }
-  });
-
+ 
   // Клик по фото — всё закрываем
   document.addEventListener('click', (e) => {
     if (e.target.closest('#wishPanel') || e.target.closest('#circleWrap') || e.target.closest('#playBtn')) return;
     if (active) {
       active = false;
       playBtn.classList.remove('playing');
-      circleWrap.classList.remove('show', 'playing');
+     
       wishPanel.classList.remove('show');
-      circleVideo.pause();
+    
       playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
     }
   });
