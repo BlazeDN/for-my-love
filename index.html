@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>С Новым Годом ❤️</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  /* Размытая подложка */
+  #bgBlur {
+    position: fixed;
+    inset: -40px;
+    background: url('6kvMPOfX6QxgOVb2b_gilX83zABhbxObrhPVoKLOdRPNfZorL7XrjEZNo-Ltr-LwUgHCsCNhZazNJYHhow92Dwj0.jpg') center/cover no-repeat;
+    filter: blur(30px) brightness(0.45);
+    transform: scale(1.1);
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    z-index: 0;
+  }
+  #bgBlur.show { opacity: 1; }
+
+  /* Фото целиком */
+  #bg {
+    position: fixed;
+    inset: 0;
+    background: url('6kvMPOfX6QxgOVb2b_gilX83zABhbxObrhPVoKLOdRPNfZorL7XrjEZNo-Ltr-LwUgHCsCNhZazNJYHhow92Dwj0.jpg') center/contain no-repeat;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    z-index: 1;
+  }
+  #bg.show { opacity: 1; }
+
+  /* Экран с большим сердцем */
+  #splash {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0a0a0a;
+    z-index: 10;
+    transition: opacity 0.9s ease;
+  }
+  #splash.hide { opacity: 0; pointer-events: none; }
+
+  #bigHeart {
+    width: 70vmin;
+    height: 70vmin;
+    animation: beat 1s ease-in-out infinite, popIn 0.8s cubic-bezier(.2,1.6,.4,1) both;
+    filter: drop-shadow(0 0 30px rgba(255,40,80,0.8));
+  }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.12); }
+    30% { transform: scale(0.98); }
+    45% { transform: scale(1.08); }
+  }
+  @keyframes popIn {
+    0% { transform: scale(0); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Подсказка */
+  #hint {
+    position: fixed;
+    bottom: 6vh;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #fff;
+    font-size: 16px;
+    letter-spacing: 1px;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 1s ease 0.5s;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    animation: pulseHint 2.5s ease-in-out infinite;
+  }
+  #hint.show { opacity: 0.9; }
+  @keyframes pulseHint {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  /* Маленькие сердечки */
+  .heart {
+    position: fixed;
+    width: 30px;
+    height: 30px;
+    pointer-events: none;
+    z-index: 8;
+    will-change: transform, opacity;
+  }
+  .heart svg { width: 100%; height: 100%; display: block; }
+  @keyframes floatUp {
+    0% { transform: translate(-50%, -50%) scale(0.3) rotate(0deg); opacity: 1; }
+    100% { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(var(--sc)) rotate(var(--rot)); opacity: 0; }
+  }
+
+  /* ===== КНОПКА-ПЛЕЕР СЛЕВА ===== */
+  #playBtn {
+    position: fixed;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(255, 30, 86, 0.85);
+    border: 2px solid rgba(255,255,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease, transform 0.2s ease;
+    box-shadow: 0 0 25px rgba(255, 30, 86, 0.6);
+  }
+  #playBtn.show { opacity: 1; pointer-events: auto; }
+  #playBtn:active { transform: translateY(-50%) scale(0.92); }
+
+  #playBtn .ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    border-top-color: #fff;
+    border-right-color: #ffb3c6;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  #playBtn.playing .ring {
+    opacity: 1;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #playBtn svg {
+    width: 28px;
+    height: 28px;
+    fill: #fff;
+    z-index: 1;
+  }
+
+  /* ===== КРУЖОК-ВИДЕО ЧУТЬ ПРАВЕЕ КНОПКИ ===== */
+ #circleWrap {
+  position: fixed;
+  left: 96px;
+  top: 50%;
+  transform: translateY(-50%) scale(0.6);
+  width: min(420px, 72vw);
+  height: min(420px, 72vw);
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(.2,1.4,.4,1);
+}
+#circleWrap.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
+  #circleVideo {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #111;
+    border: 3px solid rgba(255,255,255,0.35);
+    box-shadow: 0 0 25px rgba(255, 30, 86, 0.5);
+    cursor: pointer;
+    display: block;
+  }
+
+  #circleRing {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    border-top-color: #fff;
+    border-right-color: #ffb3c6;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+  }
+  #circleWrap.playing #circleRing {
+    opacity: 1;
+    animation: spin 1s linear infinite;
+  }
+
+  /* Иконка play поверх кружка, пока видео на паузе */
+  #circlePlayIcon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  #circlePlayIcon svg {
+    width: 38px;
+    height: 38px;
+    fill: #fff;
+    filter: drop-shadow(0 2px 8px rgba(0,0,0,0.8));
+  }
+  #circleWrap.playing #circlePlayIcon { opacity: 0; }
+
+  /* ===== ПРАВАЯ ПАНЕЛЬ ===== */
+  #wishPanel {
+    position: fixed;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%) translateX(120%);
+    width: min(300px, 78vw);
+    max-height: 70vh;
+    overflow-y: auto;
+    background: rgba(20, 8, 12, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 77, 109, 0.5);
+    border-radius: 20px;
+    padding: 20px 18px;
+    color: #fff;
+    font-size: 15px;
+    line-height: 1.55;
+    z-index: 20;
+    opacity: 0;
+    transition: transform 0.6s cubic-bezier(.2,.9,.3,1), opacity 0.6s ease;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+  }
+  #wishPanel.show {
+    transform: translateY(-50%) translateX(0);
+    opacity: 1;
+  }
+  #wishPanel h2 {
+    font-size: 18px;
+    color: #ff4d6d;
+    margin-bottom: 10px;
+    text-align: center;
+    letter-spacing: 0.5px;
+  }
+  #wishPanel p {
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  #wishPanel .sign {
+    text-align: right;
+    font-style: italic;
+    color: #ffb3c6;
+    margin-top: 8px;
+  }
+  #wishPanel::-webkit-scrollbar { width: 4px; }
+  #wishPanel::-webkit-scrollbar-thumb { background: rgba(255,77,109,0.6); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+  <div id="bgBlur"></div>
+  <div id="bg"></div>
+
+  <div id="splash">
+    <svg id="bigHeart" viewBox="0 0 512 512">
+      <defs>
+        <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ff4d6d"/>
+          <stop offset="50%" stop-color="#ff1e56"/>
+          <stop offset="100%" stop-color="#c9184a"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#grad)" d="M462.3 62.6C407.5 15.9 326 24.3 275.7 76.2L256 96.5l-19.7-20.3C186.1 24.3 104.5 15.9 49.7 62.6c-62.8 53.6-66.1 149.8-9.9 207.9l193.5 199.8c12.5 12.9 32.8 12.9 45.3 0l193.5-199.8c56.3-58.1 53-154.3-9.8-207.9z"/>
+    </svg>
+  </div>
+
+  <div id="hint">Нажми в любом месте ❤️</div>
+
+  <!-- Кнопка слева -->
+  <div id="playBtn" aria-label="Воспроизвести">
+    <div class="ring"></div>
+    <svg id="playIcon" viewBox="0 0 24 24">
+      <path d="M8 5v14l11-7z"/>
+    </svg>
+  </div>
+
+  <!-- Кружок-видео чуть правее кнопки -->
+  <div id="circleWrap">
+    <div id="circleRing"></div>
+    <video id="circleVideo" playsinline muted loop preload="metadata">
+      <!-- СЮДА СВОЙ ФАЙЛ ВИДЕО -->
+      <source src="doc_2026-12-31_16-57-21.mp4" type="video/mp4">
+    </video>
+    <div id="circlePlayIcon">
+      <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+    </div>
+  </div>
+
+  <!-- Панель с пожеланием справа -->
+  <div id="wishPanel">
+    <h2>С Новым Годом, солнышко ❤️</h2>
+    <p>Пусть этот год принесёт тебе столько счастья, сколько сердечек ты сейчас нажмёшь.</p>
+    <p>Пусть каждый день будет тёплым, а рядом всегда будут те, кто тебя любит.</p>
+    <p>Спасибо, что ты есть. Береги себя и улыбайся чаще — тебе идёт.</p>
+    <p class="sign">— твой ❤️</p>
+  </div>
+
+<script>
+  const splash = document.getElementById('splash');
+  const bg = document.getElementById('bg');
+  const bgBlur = document.getElementById('bgBlur');
+  const hint = document.getElementById('hint');
+  const playBtn = document.getElementById('playBtn');
+  const playIcon = document.getElementById('playIcon');
+  const circleWrap = document.getElementById('circleWrap');
+  const circleVideo = document.getElementById('circleVideo');
+  const wishPanel = document.getElementById('wishPanel');
+
+  setTimeout(() => {
+    splash.classList.add('hide');
+    bg.classList.add('show');
+    bgBlur.classList.add('show');
+    setTimeout(() => {
+      hint.classList.add('show');
+      playBtn.classList.add('show');
+    }, 600);
+    setTimeout(() => hint.classList.remove('show'), 6500);
+  }, 2200);
+
+  const heartSVG = `
+    <svg viewBox="0 0 512 512">
+      <path fill="currentColor" d="M462.3 62.6C407.5 15.9 326 24.3 275.7 76.2L256 96.5l-19.7-20.3C186.1 24.3 104.5 15.9 49.7 62.6c-62.8 53.6-66.1 149.8-9.9 207.9l193.5 199.8c12.5 12.9 32.8 12.9 45.3 0l193.5-199.8c56.3-58.1 53-154.3-9.8-207.9z"/>
+    </svg>`;
+  const colors = ['#ff1e56','#ff4d6d','#ff85a1','#ffb3c6','#ff006e','#fb6f92','#ff2d55'];
+
+  function spawnHeart(x, y) {
+    const el = document.createElement('div');
+    el.className = 'heart';
+    const size = 20 + Math.random() * 35;
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.color = colors[Math.floor(Math.random() * colors.length)];
+
+    const dx = (Math.random() - 0.5) * 260;
+    const dy = -(80 + Math.random() * 260);
+    const sc = 0.6 + Math.random() * 0.9;
+    const rot = (Math.random() - 0.5) * 90;
+
+    el.style.setProperty('--dx', dx + 'px');
+    el.style.setProperty('--dy', dy + 'px');
+    el.style.setProperty('--sc', sc);
+    el.style.setProperty('--rot', rot + 'deg');
+
+    const duration = 1.2 + Math.random() * 0.9;
+    el.style.animation = `floatUp ${duration}s cubic-bezier(.2,.7,.4,1) forwards`;
+    el.innerHTML = heartSVG;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), duration * 1000 + 100);
+  }
+
+  function handlePress(e) {
+    if (!splash.classList.contains('hide')) return;
+    if (e.target.closest('#playBtn') || e.target.closest('#circleWrap') || e.target.closest('#wishPanel')) return;
+
+    let clientX, clientY;
+    if (e.touches && e.touches.length) {
+      clientX = e.touches[0].clientX;
+      clientY = e.touches[0].clientY;
+    } else {
+      clientX = e.clientX;
+      clientY = e.clientY;
+    }
+    const count = 3 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => spawnHeart(clientX, clientY), i * 60);
+    }
+  }
+
+  document.addEventListener('touchstart', handlePress, { passive: true });
+  document.addEventListener('click', (e) => {
+    if (e.pointerType === 'mouse' || !('ontouchstart' in window)) handlePress(e);
+  });
+  document.addEventListener('dblclick', (e) => e.preventDefault());
+
+  // ==== КНОПКА СЛЕВА ====
+  let active = false;
+  playBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    active = !active;
+    playBtn.classList.toggle('playing', active);
+    circleWrap.classList.toggle('show', active);
+    wishPanel.classList.toggle('show', active);
+
+    if (active) {
+      playIcon.innerHTML = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+      // запускаем видео с начала
+      circleVideo.currentTime = 0;
+      circleVideo.play().catch(()=>{});
+      circleWrap.classList.add('playing');
+    } else {
+      playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      circleVideo.pause();
+      circleWrap.classList.remove('playing');
+    }
+  });
+
+  // Тап по самому кружку — пауза/плей видео
+  circleWrap.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (circleVideo.paused) {
+      circleVideo.play().catch(()=>{});
+      circleWrap.classList.add('playing');
+    } else {
+      circleVideo.pause();
+      circleWrap.classList.remove('playing');
+    }
+  });
+
+  // Клик по фото — всё закрываем
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#wishPanel') || e.target.closest('#circleWrap') || e.target.closest('#playBtn')) return;
+    if (active) {
+      active = false;
+      playBtn.classList.remove('playing');
+      circleWrap.classList.remove('show', 'playing');
+      wishPanel.classList.remove('show');
+      circleVideo.pause();
+      playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+    }
+  });
+</script>
+</body>
+</html>
