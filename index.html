@@ -106,7 +106,7 @@
     100% { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(var(--sc)) rotate(var(--rot)); opacity: 0; }
   }
 
-  /* ===== КНОПКА-ПЛЕЕР СЛЕВА ===== */
+  /* ===== ЛЕВАЯ КНОПКА-ПЛЕЕР ===== */
   #playBtn {
     position: fixed;
     left: 16px;
@@ -130,6 +130,7 @@
   #playBtn.show { opacity: 1; pointer-events: auto; }
   #playBtn:active { transform: translateY(-50%) scale(0.92); }
 
+  /* Крутящийся кружок */
   #playBtn .ring {
     position: absolute;
     inset: -6px;
@@ -152,9 +153,6 @@
     fill: #fff;
     z-index: 1;
   }
-
-  /* ===== КРУЖОК-ВИДЕО ЧУТЬ ПРАВЕЕ КНОПКИ ===== */
-
 
   /* ===== ПРАВАЯ ПАНЕЛЬ ===== */
   #wishPanel {
@@ -224,7 +222,6 @@
 
   <div id="hint">Нажми в любом месте ❤️</div>
 
-  <!-- Кнопка слева -->
   <div id="playBtn" aria-label="Воспроизвести">
     <div class="ring"></div>
     <svg id="playIcon" viewBox="0 0 24 24">
@@ -232,9 +229,6 @@
     </svg>
   </div>
 
-
- 
-  <!-- Панель с пожеланием справа -->
   <div id="wishPanel">
     <h2>С Новым Годом, солнышко ❤️</h2>
     <p>Пусть этот год принесёт тебе столько счастья, сколько сердечек ты сейчас нажмёшь.</p>
@@ -243,6 +237,8 @@
     <p class="sign">— твой ❤️</p>
   </div>
 
+  <audio id="bgMusic" loop></audio>
+
 <script>
   const splash = document.getElementById('splash');
   const bg = document.getElementById('bg');
@@ -250,8 +246,8 @@
   const hint = document.getElementById('hint');
   const playBtn = document.getElementById('playBtn');
   const playIcon = document.getElementById('playIcon');
-
   const wishPanel = document.getElementById('wishPanel');
+  const bgMusic = document.getElementById('bgMusic');
 
   setTimeout(() => {
     splash.classList.add('hide');
@@ -299,7 +295,7 @@
 
   function handlePress(e) {
     if (!splash.classList.contains('hide')) return;
-    if (e.target.closest('#playBtn') || e.target.closest('#circleWrap') || e.target.closest('#wishPanel')) return;
+    if (e.target.closest('#playBtn') || e.target.closest('#wishPanel')) return;
 
     let clientX, clientY;
     if (e.touches && e.touches.length) {
@@ -321,31 +317,30 @@
   });
   document.addEventListener('dblclick', (e) => e.preventDefault());
 
-  // ==== КНОПКА СЛЕВА ====
-  let active = false;
+  let playing = false;
   playBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    active = !active;
-    playBtn.classList.toggle('playing', active);
-    circleWrap.classList.toggle('show', active);
-    wishPanel.classList.toggle('show', active);
+    playing = !playing;
+    playBtn.classList.toggle('playing', playing);
 
-    if (active) {
+    if (playing) {
       playIcon.innerHTML = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
-
+      if (bgMusic.src) bgMusic.play().catch(()=>{});
+    } else {
+      playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      bgMusic.pause();
+    }
+    wishPanel.classList.toggle('show', playing);
   });
 
- 
-  // Клик по фото — всё закрываем
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#wishPanel') || e.target.closest('#circleWrap') || e.target.closest('#playBtn')) return;
-    if (active) {
-      active = false;
-      playBtn.classList.remove('playing');
-     
+    if (e.target.closest('#wishPanel') || e.target.closest('#playBtn')) return;
+    if (wishPanel.classList.contains('show')) {
       wishPanel.classList.remove('show');
-    
+      playBtn.classList.remove('playing');
+      playing = false;
       playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      bgMusic.pause();
     }
   });
 </script>
